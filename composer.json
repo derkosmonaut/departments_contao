@@ -1,0 +1,52 @@
+{
+    "name": "derkosmonaut/departments-contao",
+    "description": "Abteilungen für Mitglieder mit Abteilungsleitung – als zusätzliche, nicht auslesbare Empfänger im Contao-Formulargenerator.",
+    "type": "contao-bundle",
+    "keywords": [
+        "contao",
+        "departments",
+        "abteilungen",
+        "form",
+        "formular",
+        "member",
+        "mitglieder"
+    ],
+    "license": "LGPL-3.0-or-later",
+    "authors": [
+        {
+            "name": "Sebastian Baller",
+            "homepage": "https://bbsmedien.de",
+            "role": "Developer"
+        }
+    ],
+    "require": {
+        "php": "^8.3",
+        "contao/core-bundle": "^5.7",
+        "doctrine/dbal": "^3.7 || ^4.3",
+        "symfony/config": "^7.4",
+        "symfony/dependency-injection": "^7.4",
+        "symfony/http-kernel": "^7.4",
+        "symfony/security-bundle": "^7.4"
+    },
+    "require-dev": {
+        "contao/manager-plugin": "^2.6.2"
+    },
+    "conflict": {
+        "contao/manager-plugin": "<2.0 || >=3.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Derkosmonaut\\DepartmentsBundle\\": "src/"
+        }
+    },
+    "extra": {
+        "contao-manager-plugin": "Derkosmonaut\\DepartmentsBundle\\ContaoManager\\Plugin"
+    },
+    "config": {
+        "allow-plugins": {
+            "contao-components/installer": false,
+            "contao/manager-plugin": false,
+            "php-http/discovery": false
+        }
+    }
+}

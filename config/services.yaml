@@ -1,0 +1,19 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    Derkosmonaut\DepartmentsBundle\:
+        resource: ../src/
+        exclude:
+            - ../src/ContaoManager/
+            - ../src/Widget/
+            - ../src/DepartmentsBundle.php
+
+    # Wird im Formular-Widget über den Container geholt (Widgets haben keine DI)
+    Derkosmonaut\DepartmentsBundle\Department\DepartmentRepository:
+        public: true
+
+    Derkosmonaut\DepartmentsBundle\EventListener\PrepareFormDataListener:
+        arguments:
+            $logger: '@?monolog.logger.contao.error'
