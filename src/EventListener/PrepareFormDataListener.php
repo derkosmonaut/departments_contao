@@ -35,12 +35,12 @@ class PrepareFormDataListener
     /**
      * @param array<string, mixed>     $submitted
      * @param array<string, string>    $labels
-     * @param array<int|string, mixed> $fields
+     * @param array<int|string, mixed> $fields Widget-Instanzen (laut Contao-Doku), zur Sicherheit auch FormFieldModel
      */
     public function __invoke(array &$submitted, array $labels, array $fields, Form $form): void
     {
         foreach ($fields as $field) {
-            if (!$field instanceof FormFieldModel || FormMemberDepartment::TYPE !== $field->type) {
+            if (!$this->isDepartmentField($field)) {
                 continue;
             }
 
@@ -97,7 +97,7 @@ class PrepareFormDataListener
     /**
      * @return list<array{id: int, title: string, email: string, heads: list<int>}>
      */
-    private function resolveDepartments(FormFieldModel $field, mixed $value, FrontendUser|null $user): array
+    private function resolveDepartments(FormMemberDepartment|FormFieldModel $field, mixed $value, FrontendUser|null $user): array
     {
         $selectedId = \is_scalar($value) ? (int) $value : 0;
 
@@ -124,6 +124,21 @@ class PrepareFormDataListener
             $this->departments->findPublished(true),
             static fn (array $d): bool => $d['id'] === $selectedId,
         ));
+    }
+
+    /**
+     * Der Hook liefert Widget-Instanzen. FormFieldModel wird zusätzlich
+     * akzeptiert, falls sich das in einer Contao-Version unterscheidet.
+     *
+     * @phpstan-assert-if-true FormMemberDepartment|FormFieldModel $field
+     */
+    private function isDepartmentField(mixed $field): bool
+    {
+        if ($field instanceof FormMemberDepartment) {
+            return true;
+        }
+
+        return $field instanceof FormFieldModel && FormMemberDepartment::TYPE === $field->type;
     }
 
     private function getFrontendUser(): FrontendUser|null
