@@ -35,12 +35,12 @@ class PrepareFormDataListener
     /**
      * @param array<string, mixed>     $submitted
      * @param array<string, string>    $labels
-     * @param array<int|string, mixed> $fields
+     * @param array<int|string, mixed> $fields Widget-Instanzen (laut Contao-Doku), zur Sicherheit auch FormFieldModel
      */
     public function __invoke(array &$submitted, array $labels, array $fields, Form $form): void
     {
         foreach ($fields as $field) {
-            if (!$field instanceof FormFieldModel || FormMemberDepartment::TYPE !== $field->type) {
+            if (!$this->isDepartmentField($field)) {
                 continue;
             }
 
@@ -66,7 +66,8 @@ class PrepareFormDataListener
                 }
             }
 
-            $emails = $this->departments->collectRecipients($targets, (string) $field->department_recipients);
+            $allEmails = $this->departments->collectRecipients($targets, (string) $field->department_recipients);
+            $emails = $allEmails;
 
             // Absender nicht an sich selbst schicken (z. B. Leitung schreibt an eigene Abteilung)
             if ($user && $user->email) {
@@ -77,11 +78,19 @@ class PrepareFormDataListener
             }
 
             if (!$emails) {
+                $reason = $allEmails
+                    ? 'Einziger Empfänger wäre der angemeldete Absender selbst (wird bewusst nicht zusätzlich angeschrieben).'
+                    : sprintf(
+                        'Keine gültige Adresse für Empfänger-Modus "%s" (Leitung zugewiesen, aktiv und mit E-Mail? Allgemeine Adresse hinterlegt?).',
+                        (string) $field->department_recipients,
+                    );
+
                 $this->logger?->warning(
                     sprintf(
-                        'Formular ID %s: Für Abteilung(en) "%s" wurde kein Empfänger gefunden. Die Nachricht ging nur an die Standard-Empfänger des Formulars.',
+                        'Formular ID %s: Für Abteilung(en) "%s" wurde kein Empfänger gefunden. %s Die Nachricht ging nur an die Standard-Empfänger des Formulars.',
                         $form->id,
                         implode(', ', array_column($targets, 'title')),
+                        $reason,
                     ),
                     ['contao' => new ContaoContext(__METHOD__, ContaoContext::ERROR)],
                 );
@@ -97,7 +106,7 @@ class PrepareFormDataListener
     /**
      * @return list<array{id: int, title: string, email: string, heads: list<int>}>
      */
-    private function resolveDepartments(FormFieldModel $field, mixed $value, FrontendUser|null $user): array
+    private function resolveDepartments(FormMemberDepartment|FormFieldModel $field, mixed $value, FrontendUser|null $user): array
     {
         $selectedId = \is_scalar($value) ? (int) $value : 0;
 
@@ -124,6 +133,21 @@ class PrepareFormDataListener
             $this->departments->findPublished(true),
             static fn (array $d): bool => $d['id'] === $selectedId,
         ));
+    }
+
+    /**
+     * Der Hook liefert Widget-Instanzen. FormFieldModel wird zusätzlich
+     * akzeptiert, falls sich das in einer Contao-Version unterscheidet.
+     *
+     * @phpstan-assert-if-true FormMemberDepartment|FormFieldModel $field
+     */
+    private function isDepartmentField(mixed $field): bool
+    {
+        if ($field instanceof FormMemberDepartment) {
+            return true;
+        }
+
+        return $field instanceof FormFieldModel && FormMemberDepartment::TYPE === $field->type;
     }
 
     private function getFrontendUser(): FrontendUser|null

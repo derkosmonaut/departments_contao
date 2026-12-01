@@ -10,37 +10,68 @@ Abteilungen für Mitglieder – mit Abteilungsleitung und optionaler allgemeiner
 
 Voraussetzung: Contao 5.7 LTS, PHP 8.3 – 8.5, Doctrine DBAL 3 oder 4
 
+> **Testversion:** Die Erweiterung ist funktionsfähig, aber noch in der Testphase. Bis zur Version 1.0.0 können sich Details (Feldnamen, Optionen, Texte) noch ändern. Bitte vor dem Einsatz auf Live-Seiten testen und Rückmeldungen gern als [Issue](https://github.com/derkosmonaut/departments_contao/issues) einreichen.
+
 ## Installation
 
-1. Über den Contao Manager installieren (`derkosmonaut/departments-contao`)
-2. Im Contao Manager die **Datenbank aktualisieren**
-3. In den Benutzergruppen ggf. das Modul „Abteilungen“ und die neuen Felder freigeben
+1. Im **Contao Manager** nach `derkosmonaut/departments-contao` suchen und installieren.
+   Solange es nur Testversionen gibt, die Version ausdrücklich angeben, z. B. `^1.0@beta`.
+2. Im Contao Manager die **Datenbank aktualisieren**.
+3. In den **Benutzergruppen** ggf. das Modul „Abteilungen“ und die neuen Felder in Mitgliedern und Formularfeldern freigeben.
 
-## Pflege
+Alternativ per Composer:
 
-**Benutzerverwaltung → Abteilungen**
+```bash
+composer require "derkosmonaut/departments-contao:^1.0@beta"
+```
+
+## Anleitung
+
+### 1. Abteilungen anlegen
+
+Nach der Installation gibt es im Backend unter **Benutzer** den neuen Punkt **Abteilungen**.
+
+![Menüpunkt Abteilungen](docs/images/01-menu.png)
+
+![Liste der Abteilungen](docs/images/02-abteilungen-liste.png)
+
+Über **Neue Abteilung** legst du eine Abteilung an:
 
 | Feld | Bedeutung |
 |---|---|
-| Bezeichnung | Name im Frontend |
-| Leitung | Mitglieder, die die Abteilung leiten |
-| Allgemeine E-Mail-Adresse | Optionale Sammeladresse |
-| Veröffentlicht | Nur veröffentlichte Abteilungen werden genutzt |
-| Im öffentlichen Formular anbieten | Erscheint im Auswahlfeld für Besucher |
+| Bezeichnung | Name, wie er im Frontend erscheint |
+| Leitung | Ein oder mehrere Mitglieder, die die Abteilung leiten. Sie gehören automatisch zur Abteilung. |
+| Allgemeine E-Mail-Adresse | Optionale Sammeladresse der Abteilung |
+| Veröffentlicht | Nur veröffentlichte Abteilungen werden in Formularen verwendet |
+| Im öffentlichen Formular anbieten | Die Abteilung erscheint im Auswahlfeld für Besucher |
 
-**Mitglied bearbeiten → Abteilungen**: Zugehörigkeit per Checkbox. Darunter steht nur zur Anzeige, welche Abteilungen das Mitglied leitet.
+![Abteilung bearbeiten](docs/images/03-abteilung-bearbeiten.png)
 
-## Formularfeld „Abteilung“
+### 2. Mitglieder zuordnen
+
+Beim **Mitglied** gibt es den Bereich **Abteilungen**. Dort wählst du per Checkbox, zu welchen Abteilungen das Mitglied gehört. Darunter steht nur zur Anzeige, welche Abteilungen das Mitglied **leitet**. Die Leitung selbst wird in der Abteilung festgelegt.
+
+![Abteilungen beim Mitglied](docs/images/04-mitglied-abteilungen.png)
+
+### 3. Formularfeld „Abteilung“ einfügen
+
+Im **Formulargenerator** ein neues Feld vom Typ **Abteilung** anlegen. Im Formular selbst muss **„Per E-Mail versenden“** aktiv sein. Die Abteilungsadressen werden zu den dort eingetragenen Empfängern **hinzugefügt**. Die Standard-Empfängeradresse bleibt also immer erhalten.
 
 | Einstellung | Optionen |
 |---|---|
-| Modus | *Auswahl durch Besucher* / *Abteilung des angemeldeten Mitglieds* |
-| Empfänger | Leitung, ersatzweise allgemeine Adresse (Standard) / nur Leitung / nur allgemeine Adresse / beides |
+| Modus | **Auswahl durch Besucher**: Auswahlfeld mit allen öffentlichen Abteilungen<br>**Abteilung des angemeldeten Mitglieds**: Abteilung(en) aus dem Login |
 | Bei mehreren Abteilungen (nur Mitglieds-Modus) | Auswahl aus den eigenen Abteilungen / an alle eigenen Abteilungen senden |
+| Empfänger | Leitung, ersatzweise allgemeine Adresse (Standard) / nur Leitung / nur allgemeine Adresse / Leitung und allgemeine Adresse |
 
-Im Formular muss **„Per E-Mail versenden“** aktiv sein. Die Abteilungsadressen werden zu den dort eingetragenen Empfängern **hinzugefügt**. Die Standard-Empfängeradresse bleibt also immer erhalten und dient als Rückfallebene.
+**Modus „Auswahl durch Besucher“** (z. B. Kontaktformular):
 
-### Beispiel: Mitglied schreibt an seine Abteilungsleitung
+![Formularfeld im Besucher-Modus](docs/images/05-formularfeld-besucher.png)
+
+**Modus „Abteilung des angemeldeten Mitglieds“** (z. B. interner Bereich):
+
+![Formularfeld im Mitglieds-Modus](docs/images/06-formularfeld-mitglied.png)
+
+### 4. Beispiel: Mitglied schreibt an seine Abteilungsleitung
 
 1. Seite mit Login-Schutz anlegen
 2. Formular mit den Feldern *Betreff*, *Nachricht* und *Abteilung* (Modus „Abteilung des angemeldeten Mitglieds“, Empfänger „Nur Leitung“)
@@ -56,7 +87,9 @@ Die Mail enthält zusätzlich die Zeile **„Absender: Vorname Nachname &lt;E-Ma
 - Nur aktive Leitungen erhalten Mails (nicht deaktiviert, `start`/`stop` gültig)
 - Der Absender bekommt keine Kopie an sich selbst (z. B. wenn eine Leitung an die eigene Abteilung schreibt)
 - Im Formularinhalt bzw. in der Datenspeicherung steht der Abteilungs**name**, nie eine Adresse
-- Findet sich kein Empfänger, wird ein Eintrag ins System-Log geschrieben
+- Findet sich kein Empfänger, wird ein Eintrag ins System-Log geschrieben, der den Grund nennt
+
+**Tipp zum Testen:** Wer selbst Leitung einer Abteilung ist und an diese schreibt, bekommt keine zusätzliche Kopie. Zum Testen daher ein Mitglied verwenden, das nicht selbst die Leitung ist.
 
 **Hinweis:** Die Adressen der Leitungen stammen aus `tl_member.email`. Darf ein Mitglied seine E-Mail-Adresse im Frontend („Persönliche Daten“) ändern, ändert es damit auch die Empfängeradresse.
 
