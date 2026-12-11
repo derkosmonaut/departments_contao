@@ -46,19 +46,34 @@ class DataContainerListener
 
     /**
      * Mitglieder für das Inhaltselement „Kontaktkarten“.
-     * Nicht freigegebene werden gekennzeichnet (sie erscheinen nicht im Frontend).
+     *
+     * Angeboten werden nur freigegebene Mitglieder. Bereits ausgewählte, die
+     * inzwischen nicht mehr freigegeben sind, bleiben gekennzeichnet stehen,
+     * damit die Auswahl beim Speichern nicht unbemerkt verloren geht.
      *
      * @return array<int, string>
      */
     #[AsCallback(table: 'tl_content', target: 'fields.dk_members.options')]
-    public function getContactMemberOptions(): array
+    public function getContactMemberOptions(DataContainer|null $dc = null): array
     {
+        $selected = [];
+
+        if ($dc && $record = $dc->getCurrentRecord()) {
+            $selected = array_map('intval', StringUtil::deserialize($record['dk_members'] ?? null, true));
+        }
+
         $options = [];
         $rows = $this->db->fetchAllAssociative(
             'SELECT id, firstname, lastname, username, dk_position, dk_public FROM tl_member ORDER BY lastname, firstname',
         );
 
         foreach ($rows as $row) {
+            $id = (int) $row['id'];
+
+            if (!$row['dk_public'] && !\in_array($id, $selected, true)) {
+                continue;
+            }
+
             $label = trim($row['lastname'].', '.$row['firstname'], ', ') ?: $row['username'];
 
             if ($row['dk_position']) {
@@ -69,7 +84,7 @@ class DataContainerListener
                 $label .= ' ['.($GLOBALS['TL_LANG']['tl_content']['dk_notPublic'] ?? 'nicht freigegeben').']';
             }
 
-            $options[(int) $row['id']] = $label;
+            $options[$id] = $label;
         }
 
         return $options;
