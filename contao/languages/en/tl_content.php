@@ -3,7 +3,7 @@
 $GLOBALS['TL_LANG']['tl_content']['dk_contacts_legend'] = 'Contacts';
 $GLOBALS['TL_LANG']['tl_content']['dk_display_legend'] = 'Display';
 
-$GLOBALS['TL_LANG']['tl_content']['dk_members'] = ['Members', 'Select and drag to sort. Only members with "Show as contact in the front end" are output.'];
+$GLOBALS['TL_LANG']['tl_content']['dk_members'] = ['Members', 'Only members with "Show as contact in the front end" can be selected. Drag to sort.'];
 $GLOBALS['TL_LANG']['tl_content']['dk_department'] = ['Department', 'Only published departments are output.'];
 $GLOBALS['TL_LANG']['tl_content']['dk_scope'] = ['People', 'Who from the department should appear? Heads are always listed first.'];
 $GLOBALS['TL_LANG']['tl_content']['dk_scope_options'] = [
