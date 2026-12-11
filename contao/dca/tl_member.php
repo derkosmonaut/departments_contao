@@ -26,3 +26,33 @@ PaletteManipulator::create()
     ->addField(['member_departments', 'member_departments_led'], 'departments_legend', PaletteManipulator::POSITION_APPEND)
     ->applyToPalette('default', 'tl_member')
 ;
+
+// Kontaktkarte: Freigabe, Position, Bild
+$GLOBALS['TL_DCA']['tl_member']['fields']['dk_public'] = [
+    'exclude' => true,
+    'filter' => true,
+    'inputType' => 'checkbox',
+    'eval' => ['tl_class' => 'clr'],
+    'sql' => ['type' => 'boolean', 'default' => false],
+];
+
+$GLOBALS['TL_DCA']['tl_member']['fields']['dk_position'] = [
+    'exclude' => true,
+    'search' => true,
+    'inputType' => 'text',
+    'eval' => ['maxlength' => 255, 'tl_class' => 'w50'],
+    'sql' => ['type' => 'string', 'length' => 255, 'default' => ''],
+];
+
+$GLOBALS['TL_DCA']['tl_member']['fields']['dk_image'] = [
+    'exclude' => true,
+    'inputType' => 'fileTree',
+    'eval' => ['filesOnly' => true, 'fieldType' => 'radio', 'extensions' => '%contao.image.valid_extensions%', 'tl_class' => 'clr'],
+    'sql' => ['type' => 'binary', 'length' => 16, 'fixed' => true, 'notnull' => false],
+];
+
+PaletteManipulator::create()
+    ->addLegend('dk_contact_legend', 'departments_legend', PaletteManipulator::POSITION_AFTER)
+    ->addField(['dk_public', 'dk_position', 'dk_image'], 'dk_contact_legend', PaletteManipulator::POSITION_APPEND)
+    ->applyToPalette('default', 'tl_member')
+;

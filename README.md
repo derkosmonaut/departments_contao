@@ -6,7 +6,8 @@ Abteilungen für Mitglieder – mit Abteilungsleitung und optionaler allgemeiner
 - Die **Leitung** wird an der Abteilung festgelegt (ein oder mehrere Mitglieder)
 - Mitglieder können **mehreren Abteilungen** angehören. Die Leitung gehört automatisch dazu.
 - Neues Formularfeld **„Abteilung“** mit zwei Modi
-- E-Mail-Adressen gelangen **nie** ins Frontend (kein HTML, kein data-Attribut, kein AJAX)
+- Inhaltselemente **„Kontaktkarten“** und **„Abteilung (Kontakte)“** mit Bild, Position und geschützten Kontaktdaten
+- Im Formular gelangen E-Mail-Adressen **nie** ins Frontend (kein HTML, kein data-Attribut, kein AJAX). In den Kontaktkarten stehen sie nur verschleiert im HTML.
 
 Voraussetzung: Contao 5.7 LTS, PHP 8.3 – 8.5, Doctrine DBAL 3 oder 4
 
@@ -78,6 +79,34 @@ Im **Formulargenerator** ein neues Feld vom Typ **Abteilung** anlegen. Im Formul
 3. Gehört das Mitglied genau einer Abteilung an, erscheint nur der Hinweis „Ihre Nachricht wird an die Abteilung … gesendet.“. Bei mehreren erscheint eine Auswahl, die nur die eigenen Abteilungen enthält.
 
 Die Mail enthält zusätzlich die Zeile **„Absender: Vorname Nachname &lt;E-Mail&gt;“**. Sie wird serverseitig aus dem Login erzeugt und lässt sich deshalb nicht fälschen.
+
+### 5. Kontaktkarten im Frontend
+
+**Mitglied vorbereiten** (Bereich *Kontaktkarte*):
+
+| Feld | Bedeutung |
+|---|---|
+| Im Frontend als Kontakt anzeigen | Freigabe. Ohne Haken erscheint das Mitglied in keinem Inhaltselement. |
+| Position | Z. B. „Geschäftsführer“ |
+| Bild | Porträtfoto |
+
+E-Mail, Telefon und Mobil kommen aus den normalen Mitgliederfeldern.
+
+**Inhaltselement „Kontaktkarten“** (Kategorie *Include-Elemente*): Mitglieder auswählen und per Ziehen sortieren.
+
+**Inhaltselement „Abteilung (Kontakte)“**: Abteilung wählen und festlegen, wer erscheint: *Leitung und Mitglieder*, *nur Leitung* oder *nur Mitglieder*. Die Leitung steht immer zuerst, die übrigen alphabetisch.
+
+Bei beiden Elementen legst du unter **Sichtbare Angaben** fest, was auf der Karte steht: Bild, Position, E-Mail, Telefon, Mobil. Der Name wird immer angezeigt. Die Bildgröße stellst du wie gewohnt unter **Bildgröße** ein.
+
+**Schutz der Kontaktdaten:** E-Mail und Telefon stehen nicht im Klartext im HTML, sondern umgedreht und kodiert in einem `data-dk-contact`-Attribut. Ein kleines Skript macht daraus im Browser klickbare `mailto:`- und `tel:`-Links. Ohne JavaScript erscheint der Hinweis „Wird mit aktiviertem JavaScript angezeigt“. Das ist keine Verschlüsselung im technischen Sinn, verhindert aber zuverlässig, dass Bots Adressen und Nummern aus dem Quelltext sammeln.
+
+**Templates** (Twig, in eigenen Themes überschreibbar):
+
+- `content_element/dk_contact_cards.html.twig`
+- `content_element/dk_department_contacts.html.twig`
+- `component/_dk_contact_card.html.twig` (die Karte selbst)
+
+CSS-Klassen: `.dk-contact-cards`, `.dk-contact-card`, `.dk-contact-card--head` (Leitung), `__image`, `__body`, `__name`, `__position`, `__contact`, `__item--email|phone|mobile`. Die Erweiterung bringt bewusst kein CSS mit.
 
 ## Sicherheit
 

@@ -1,0 +1,15 @@
+{% extends "@Contao/content_element/_base.html.twig" %}
+{% use "@Contao/component/_figure.html.twig" %}
+{% use "@Contao/component/_dk_contact_card.html.twig" %}
+
+{% block content %}
+    <div class="dk-contact-cards">
+        {% for card in cards %}
+            {{ block('dk_contact_card') }}
+        {% endfor %}
+    </div>
+
+    {% if show|filter(s => s in ['email', 'phone', 'mobile'])|length %}
+        {{ block('dk_contact_script') }}
+    {% endif %}
+{% endblock %}
