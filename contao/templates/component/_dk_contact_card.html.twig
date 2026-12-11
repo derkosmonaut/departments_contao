@@ -1,0 +1,78 @@
+{#
+    Kontaktkarte für ein Mitglied (departments_contao).
+
+    Erwartet die Variable "card" mit: name, isHead, position, figure,
+    email, phone, mobile (E-Mail/Telefon verschleiert oder null).
+
+    E-Mail und Telefon stehen nur verschleiert im HTML (data-dk-contact).
+    Das Skript im Block "dk_contact_script" setzt sie im Browser zusammen.
+
+    Benötigt im verwendenden Template:
+        {% use "@Contao/component/_figure.html.twig" %}
+        {% use "@Contao/component/_dk_contact_card.html.twig" %}
+#}
+
+{% block dk_contact_card %}
+    <article class="dk-contact-card{{ card.isHead ? ' dk-contact-card--head' }}">
+        {% if card.figure %}
+            <div class="dk-contact-card__image">
+                {% with {figure: card.figure} %}{{ block('figure_component') }}{% endwith %}
+            </div>
+        {% endif %}
+
+        <div class="dk-contact-card__body">
+            <h3 class="dk-contact-card__name">{{ card.name }}</h3>
+
+            {% if card.position %}
+                <p class="dk-contact-card__position">{{ card.position }}</p>
+            {% endif %}
+
+            {% if card.email or card.phone or card.mobile %}
+                <dl class="dk-contact-card__contact">
+                    {% for type in ['email', 'phone', 'mobile'] %}
+                        {% if attribute(card, type) %}
+                            <div class="dk-contact-card__item dk-contact-card__item--{{ type }}">
+                                <dt>{{ ('MSC.dk_contact_' ~ type)|trans({}, 'contao_default') }}</dt>
+                                <dd>
+                                    <span data-dk-contact="{{ attribute(card, type) }}" data-dk-type="{{ type == 'email' ? 'email' : 'tel' }}">
+                                        {{- 'MSC.dk_contact_noscript'|trans({}, 'contao_default') -}}
+                                    </span>
+                                </dd>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </dl>
+            {% endif %}
+        </div>
+    </article>
+{% endblock %}
+
+{% block dk_contact_script %}
+    {% add "dk_contact_script" to body %}
+        <script{{ attrs().setIfExists('nonce', csp_nonce('script-src')) }}>
+            (() => {
+                const decode = (value) => {
+                    const bytes = Uint8Array.from(atob(value), (c) => c.charCodeAt(0));
+                    return Array.from(new TextDecoder().decode(bytes)).reverse().join('');
+                };
+
+                const init = () => {
+                    document.querySelectorAll('[data-dk-contact]:not([data-dk-ready])').forEach((el) => {
+                        const value = decode(el.dataset.dkContact);
+                        const link = document.createElement('a');
+
+                        link.textContent = value;
+                        link.href = 'email' === el.dataset.dkType
+                            ? 'mailto:' + value
+                            : 'tel:' + value.replace(/\(0\)/g, '').replace(/[^\d+]/g, '');
+
+                        el.replaceChildren(link);
+                        el.dataset.dkReady = '';
+                    });
+                };
+
+                'loading' === document.readyState ? document.addEventListener('DOMContentLoaded', init) : init();
+            })();
+        </script>
+    {% endadd %}
+{% endblock %}

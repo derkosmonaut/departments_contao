@@ -8,3 +8,11 @@ $GLOBALS['TL_LANG']['MSC']['dk_department_sender'] = 'Sender';
 
 $GLOBALS['TL_LANG']['ERR']['dk_department_login'] = 'Please log in to use this form.';
 $GLOBALS['TL_LANG']['ERR']['dk_department_none'] = 'No department is assigned to your account.';
+
+$GLOBALS['TL_LANG']['CTE']['dk_contact_cards'] = ['Contact cards', 'Selected members as cards with image, position and protected contact details.'];
+$GLOBALS['TL_LANG']['CTE']['dk_department_contacts'] = ['Department (contacts)', 'Heads and/or members of a department as cards.'];
+
+$GLOBALS['TL_LANG']['MSC']['dk_contact_email'] = 'E-mail';
+$GLOBALS['TL_LANG']['MSC']['dk_contact_phone'] = 'Phone';
+$GLOBALS['TL_LANG']['MSC']['dk_contact_mobile'] = 'Mobile';
+$GLOBALS['TL_LANG']['MSC']['dk_contact_noscript'] = 'Shown when JavaScript is enabled';

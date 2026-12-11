@@ -45,6 +45,37 @@ class DataContainerListener
     }
 
     /**
+     * Mitglieder für das Inhaltselement „Kontaktkarten“.
+     * Nicht freigegebene werden gekennzeichnet (sie erscheinen nicht im Frontend).
+     *
+     * @return array<int, string>
+     */
+    #[AsCallback(table: 'tl_content', target: 'fields.dk_members.options')]
+    public function getContactMemberOptions(): array
+    {
+        $options = [];
+        $rows = $this->db->fetchAllAssociative(
+            'SELECT id, firstname, lastname, username, dk_position, dk_public FROM tl_member ORDER BY lastname, firstname',
+        );
+
+        foreach ($rows as $row) {
+            $label = trim($row['lastname'].', '.$row['firstname'], ', ') ?: $row['username'];
+
+            if ($row['dk_position']) {
+                $label .= ' – '.$row['dk_position'];
+            }
+
+            if (!$row['dk_public']) {
+                $label .= ' ['.($GLOBALS['TL_LANG']['tl_content']['dk_notPublic'] ?? 'nicht freigegeben').']';
+            }
+
+            $options[(int) $row['id']] = $label;
+        }
+
+        return $options;
+    }
+
+    /**
      * Nur-Lese-Anzeige am Mitglied: welche Abteilungen leitet es?
      */
     #[AsCallback(table: 'tl_member', target: 'fields.member_departments_led.input_field')]
