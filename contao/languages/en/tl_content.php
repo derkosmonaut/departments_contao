@@ -20,3 +20,13 @@ $GLOBALS['TL_LANG']['tl_content']['dk_show_options'] = [
     'mobile' => 'Mobile',
 ];
 $GLOBALS['TL_LANG']['tl_content']['dk_notPublic'] = 'not approved';
+
+$GLOBALS['TL_LANG']['tl_content']['dk_team_legend'] = 'Team';
+$GLOBALS['TL_LANG']['tl_content']['dk_departments'] = ['Departments', 'Select and drag to sort. Without a selection all published departments are shown alphabetically. Departments without approved people are skipped.'];
+$GLOBALS['TL_LANG']['tl_content']['dk_heading'] = ['Department headline', 'Names on the cards use the next lower level.'];
+$GLOBALS['TL_LANG']['tl_content']['dk_filter_legend'] = 'Filter';
+$GLOBALS['TL_LANG']['tl_content']['dk_filter_fields'] = ['Filter bar', 'Which filters should appear above the departments? Without a selection there is no filter bar.'];
+$GLOBALS['TL_LANG']['tl_content']['dk_filter_fields_options'] = [
+    'name' => 'Name search',
+    'department' => 'Department select',
+];

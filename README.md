@@ -7,6 +7,7 @@ Abteilungen für Mitglieder – mit Abteilungsleitung und optionaler allgemeiner
 - Mitglieder können **mehreren Abteilungen** angehören. Die Leitung gehört automatisch dazu.
 - Neues Formularfeld **„Abteilung“** mit zwei Modi
 - Inhaltselemente **„Kontaktkarten“** und **„Abteilung (Kontakte)“** mit Bild, Position und geschützten Kontaktdaten
+- Inhaltselement **„Team“**: komplette Team-Seite mit Filter, Abteilungen, Kurzbeschreibungen und Kontaktkarten
 - Im Formular gelangen E-Mail-Adressen **nie** ins Frontend (kein HTML, kein data-Attribut, kein AJAX). In den Kontaktkarten stehen sie nur verschleiert im HTML.
 
 Voraussetzung: Contao 5.7 LTS, PHP 8.3 – 8.5, Doctrine DBAL 3 oder 4
@@ -105,8 +106,46 @@ Bei beiden Elementen legst du unter **Sichtbare Angaben** fest, was auf der Kart
 - `content_element/dk_contact_cards.html.twig`
 - `content_element/dk_department_contacts.html.twig`
 - `component/_dk_contact_card.html.twig` (die Karte selbst)
+- `content_element/dk_team.html.twig` (Team-Seite mit Filter)
 
-CSS-Klassen: `.dk-contact-cards`, `.dk-contact-card`, `.dk-contact-card--head` (Leitung), `__image`, `__body`, `__name`, `__position`, `__contact`, `__item--email|phone|mobile`. Die Erweiterung bringt bewusst kein CSS mit.
+CSS-Klassen: `.dk-team`, `__filter`, `__filter-field`, `__status`, `__department`, `__title`, `__description`, `.dk-contact-cards`, `.dk-contact-card`, `.dk-contact-card--head` (Leitung), `__image`, `__body`, `__name`, `__position`, `__contact`, `__item--email|phone|mobile`. Die Erweiterung bringt bewusst kein CSS mit.
+
+### 6. Team-Seite mit Filter (Inhaltselement „Team“)
+
+Ein Element für die ganze Team-Seite:
+
+```
+[ Name suchen ]  [ Abteilung ▾ ]
+3 Kontakte gefunden
+
+Geschäftsführung              ← Abteilungsüberschrift
+Kurzbeschreibung …            ← Feld „Kurzbeschreibung“ der Abteilung
+[Karte] [Karte]
+
+Vertrieb
+Kurzbeschreibung …
+[Karte] [Karte] [Karte]
+```
+
+**Abteilung vorbereiten:** Unter *Benutzer → Abteilungen* gibt es das Feld **Kurzbeschreibung** (Editor, Insert-Tags erlaubt).
+
+**Einstellungen im Element** (Kategorie *Include-Elemente*):
+
+| Einstellung | Bedeutung |
+|---|---|
+| Abteilungen | Auswählen und sortieren. Ohne Auswahl alle veröffentlichten, alphabetisch. |
+| Personen | Leitung und Mitglieder / nur Leitung / nur Mitglieder. Die Leitung steht immer zuerst. |
+| Überschrift der Abteilungen | h2 bis h5. Die Namen auf den Karten stehen eine Ebene darunter. |
+| Filterleiste | Namenssuche und/oder Abteilungsauswahl. Ohne Auswahl gibt es keinen Filter. |
+| Sichtbare Angaben, Bildgröße | wie bei den Kontaktkarten |
+
+Abteilungen ohne freigegebene Personen werden nicht ausgegeben.
+
+**So filtert es:**
+- **Namenssuche** durchsucht Name und, falls angezeigt, Position. Groß-/Kleinschreibung und Umlaute spielen keine Rolle („muller“ findet „Müller“). Mehrere Wörter müssen alle vorkommen.
+- **Abteilungsauswahl** zeigt nur die gewählte Abteilung. Sie erscheint nur, wenn es mehr als eine Abteilung gibt.
+- Abteilungen ohne Treffer werden samt Überschrift und Beschreibung ausgeblendet. Ein Statustext („3 Kontakte gefunden“) wird für Screenreader angesagt.
+- Der Filter wirkt nur innerhalb des Elements, arbeitet im Browser und lädt keine Daten nach. Ohne JavaScript bleibt alles sichtbar.
 
 ## Sicherheit
 

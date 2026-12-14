@@ -46,6 +46,45 @@ final class DepartmentRepository
     }
 
     /**
+     * Veröffentlichte Abteilungen mit Kurzbeschreibung für das Team-Element.
+     * Mit IDs: in dieser Reihenfolge, sonst alle alphabetisch.
+     *
+     * @param list<int> $ids
+     *
+     * @return list<array{id: int, title: string, description: string}>
+     */
+    public function findForTeam(array $ids = []): array
+    {
+        $rows = $this->db->fetchAllAssociative(
+            'SELECT id, title, description FROM tl_member_department WHERE published = 1 ORDER BY title',
+        );
+
+        $departments = [];
+
+        foreach ($rows as $row) {
+            $departments[(int) $row['id']] = [
+                'id' => (int) $row['id'],
+                'title' => (string) $row['title'],
+                'description' => (string) $row['description'],
+            ];
+        }
+
+        if (!$ids) {
+            return array_values($departments);
+        }
+
+        $result = [];
+
+        foreach ($ids as $id) {
+            if (isset($departments[$id])) {
+                $result[] = $departments[$id];
+            }
+        }
+
+        return $result;
+    }
+
+    /**
      * Abteilungen eines Mitglieds: zugeordnete + geleitete (Leitung gehört implizit dazu).
      *
      * @return list<Department>

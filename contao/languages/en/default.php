@@ -16,3 +16,11 @@ $GLOBALS['TL_LANG']['MSC']['dk_contact_email'] = 'E-mail';
 $GLOBALS['TL_LANG']['MSC']['dk_contact_phone'] = 'Phone';
 $GLOBALS['TL_LANG']['MSC']['dk_contact_mobile'] = 'Mobile';
 $GLOBALS['TL_LANG']['MSC']['dk_contact_noscript'] = 'Shown when JavaScript is enabled';
+
+$GLOBALS['TL_LANG']['CTE']['dk_team'] = ['Team', 'Team page in one element: filter, then per department headline, short description and contact cards.'];
+
+$GLOBALS['TL_LANG']['MSC']['dk_filter_name'] = 'Search name';
+$GLOBALS['TL_LANG']['MSC']['dk_filter_department'] = 'Department';
+$GLOBALS['TL_LANG']['MSC']['dk_filter_all'] = 'All departments';
+$GLOBALS['TL_LANG']['MSC']['dk_filter_count'] = '%d contacts found';
+$GLOBALS['TL_LANG']['MSC']['dk_filter_none'] = 'No contacts found';

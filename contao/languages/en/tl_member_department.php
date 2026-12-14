@@ -12,3 +12,4 @@ $GLOBALS['TL_LANG']['tl_member_department']['public'] = ['Offer in public form',
 $GLOBALS['TL_LANG']['tl_member_department']['disabledMember'] = 'disabled';
 
 $GLOBALS['TL_LANG']['tl_member_department']['new'] = ['New department', 'Create a new department'];
+$GLOBALS['TL_LANG']['tl_member_department']['description'] = ['Short description', 'Shown below the department headline in the "Team" content element.'];
