@@ -24,3 +24,6 @@ $GLOBALS['TL_LANG']['MSC']['dk_filter_department'] = 'Abteilung';
 $GLOBALS['TL_LANG']['MSC']['dk_filter_all'] = 'Alle Abteilungen';
 $GLOBALS['TL_LANG']['MSC']['dk_filter_count'] = '%d Kontakte gefunden';
 $GLOBALS['TL_LANG']['MSC']['dk_filter_none'] = 'Keine Kontakte gefunden';
+
+$GLOBALS['TL_LANG']['ERR']['dk_email_login'] = 'Mitglieder mit Login benötigen eine E-Mail-Adresse. Ohne Login darf das Feld leer bleiben.';
+$GLOBALS['TL_LANG']['MSC']['dk_team_no_department'] = 'Weitere Ansprechpartner';

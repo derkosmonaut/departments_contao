@@ -30,3 +30,6 @@ $GLOBALS['TL_LANG']['tl_content']['dk_filter_fields_options'] = [
     'name' => 'Name search',
     'department' => 'Department select',
 ];
+$GLOBALS['TL_LANG']['tl_content']['dk_flat'] = ['Output without department headlines', 'All cards in one row, without headlines and descriptions. People in several departments appear only once. Names use the selected headline level.'];
+$GLOBALS['TL_LANG']['tl_content']['dk_no_department'] = ['Output people without department', 'Approved people who do not belong to a published department appear as a separate block at the end.'];
+$GLOBALS['TL_LANG']['tl_content']['dk_no_department_title'] = ['Headline for people without department', 'Leave empty for "Further contacts".'];

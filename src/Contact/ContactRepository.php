@@ -44,7 +44,7 @@ final class ContactRepository
         $time = (string) time();
 
         $rows = $this->db->fetchAllAssociative(
-            "SELECT id, firstname, lastname, email, phone, mobile, dk_position, dk_image, member_departments
+            "SELECT id, firstname, lastname, email, dk_email, phone, mobile, dk_position, dk_image, member_departments
                FROM tl_member
               WHERE id IN (?)
                 AND dk_public = 1
@@ -75,7 +75,8 @@ final class ContactRepository
                 'id' => $id,
                 'firstname' => (string) $row['firstname'],
                 'lastname' => (string) $row['lastname'],
-                'email' => trim((string) $row['email']),
+                // Kontakt-E-Mail hat Vorrang vor der Mitglieds-E-Mail
+                'email' => trim((string) $row['dk_email']) ?: trim((string) $row['email']),
                 'phone' => trim((string) $row['phone']),
                 'mobile' => trim((string) $row['mobile']),
                 'dk_position' => (string) $row['dk_position'],
@@ -94,6 +95,23 @@ final class ContactRepository
         }
 
         return $result;
+    }
+
+    /**
+     * Freigegebene Mitglieder ohne (veröffentlichte) Abteilung, alphabetisch.
+     *
+     * @return list<ContactRow>
+     */
+    public function findWithoutDepartment(): array
+    {
+        $ids = array_map('intval', $this->db->fetchFirstColumn(
+            'SELECT id FROM tl_member WHERE dk_public = 1 ORDER BY lastname, firstname',
+        ));
+
+        return array_values(array_filter(
+            $this->findByIds($ids),
+            static fn (array $row): bool => [] === $row['departments'],
+        ));
     }
 
     /**

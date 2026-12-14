@@ -59,7 +59,7 @@ $GLOBALS['TL_DCA']['tl_content']['fields']['dk_show'] = [
 
 $GLOBALS['TL_DCA']['tl_content']['palettes'][TeamController::TYPE]
     = '{type_legend},type,headline;'
-    .'{dk_team_legend},dk_departments,dk_scope,dk_heading;'
+    .'{dk_team_legend},dk_departments,dk_scope,dk_heading,dk_flat,dk_no_department;'
     .'{dk_filter_legend},dk_filter_fields;'
     .'{dk_display_legend},dk_show,size;'
     .'{template_legend:hide},customTpl;'
@@ -84,6 +84,32 @@ $GLOBALS['TL_DCA']['tl_content']['fields']['dk_heading'] = [
     'options' => ['h2', 'h3', 'h4', 'h5'],
     'eval' => ['tl_class' => 'w50'],
     'sql' => ['type' => 'string', 'length' => 2, 'default' => 'h2'],
+];
+
+// Alle Karten ohne Abteilungsüberschriften hintereinander (jede Person einmal)
+$GLOBALS['TL_DCA']['tl_content']['fields']['dk_flat'] = [
+    'exclude' => true,
+    'inputType' => 'checkbox',
+    'eval' => ['tl_class' => 'w50 clr'],
+    'sql' => ['type' => 'boolean', 'default' => false],
+];
+
+// Freigegebene Personen ohne Abteilung als eigener Block am Ende
+$GLOBALS['TL_DCA']['tl_content']['palettes']['__selector__'][] = 'dk_no_department';
+$GLOBALS['TL_DCA']['tl_content']['subpalettes']['dk_no_department'] = 'dk_no_department_title';
+
+$GLOBALS['TL_DCA']['tl_content']['fields']['dk_no_department'] = [
+    'exclude' => true,
+    'inputType' => 'checkbox',
+    'eval' => ['submitOnChange' => true, 'tl_class' => 'w50'],
+    'sql' => ['type' => 'boolean', 'default' => false],
+];
+
+$GLOBALS['TL_DCA']['tl_content']['fields']['dk_no_department_title'] = [
+    'exclude' => true,
+    'inputType' => 'text',
+    'eval' => ['maxlength' => 255, 'tl_class' => 'w50 clr'],
+    'sql' => ['type' => 'string', 'length' => 255, 'default' => ''],
 ];
 
 // Filterleiste über den Abteilungen; keine Auswahl = kein Filter
