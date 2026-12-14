@@ -144,6 +144,7 @@ final class DepartmentRepository
 
     /**
      * Nur aktive Mitglieder (nicht deaktiviert, innerhalb start/stop).
+     * Kontakt-E-Mail hat Vorrang vor der Mitglieds-E-Mail.
      *
      * @param list<int> $memberIds
      *
@@ -158,12 +159,12 @@ final class DepartmentRepository
         $time = (string) time();
 
         return $this->db->fetchFirstColumn(
-            "SELECT email FROM tl_member
+            "SELECT COALESCE(NULLIF(dk_email, ''), email) AS email FROM tl_member
               WHERE id IN (?)
                 AND disable != '1'
                 AND (start = '' OR start <= ?)
                 AND (stop = '' OR stop > ?)
-                AND email != ''",
+                AND (dk_email != '' OR email != '')",
             [$memberIds, $time, $time],
             [ArrayParameterType::INTEGER, ParameterType::STRING, ParameterType::STRING],
         );

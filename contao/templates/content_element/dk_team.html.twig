@@ -6,8 +6,9 @@
     Team (departments_contao)
 
     Filterleiste (optional), darunter pro Abteilung: Überschrift,
-    Kurzbeschreibung und Kontaktkarten. Der Filter wirkt nur innerhalb
-    dieses Elements und blendet Karten und leere Abteilungen aus.
+    Kurzbeschreibung und Kontaktkarten. Optional ein Block „ohne Abteilung“
+    am Ende. Mit "flat" stehen alle Karten ohne Überschriften hintereinander
+    (jede Person einmal). Der Filter wirkt nur innerhalb dieses Elements.
 #}
 
 {% block content %}
@@ -25,13 +26,13 @@
                     </div>
                 {% endif %}
 
-                {% if 'department' in filter_fields and sections|length > 1 %}
+                {% if 'department' in filter_fields and filter_departments|length > 1 %}
                     <div class="dk-team__filter-field dk-team__filter-field--department">
                         <label for="dk-team-department-{{ element_id }}">{{ 'MSC.dk_filter_department'|trans({}, 'contao_default') }}</label>
                         <select id="dk-team-department-{{ element_id }}" name="department" data-dk-filter-department>
                             <option value="">{{ 'MSC.dk_filter_all'|trans({}, 'contao_default') }}</option>
-                            {% for section in sections %}
-                                <option value="{{ section.id }}">{{ section.title }}</option>
+                            {% for department in filter_departments %}
+                                <option value="{{ department.id }}">{{ department.title }}</option>
                             {% endfor %}
                         </select>
                     </div>
@@ -42,19 +43,32 @@
         {% endif %}
 
         {% for section in sections %}
-            <section class="dk-team__department" data-dk-department="{{ section.id }}" aria-labelledby="dk-team-{{ element_id }}-{{ section.id }}">
-                <{{ department_heading }} id="dk-team-{{ element_id }}-{{ section.id }}" class="dk-team__title">{{ section.title }}</{{ department_heading }}>
-
-                {% if section.description %}
-                    <div class="dk-team__description">{{ section.description|insert_tag|raw }}</div>
-                {% endif %}
-
-                <div class="dk-contact-cards">
-                    {% for card in section.cards %}
-                        {{ block('dk_contact_card') }}
-                    {% endfor %}
+            {% if flat %}
+                <div class="dk-team__all" data-dk-team-group data-dk-department="">
+                    <div class="dk-contact-cards">
+                        {% for card in section.cards %}
+                            {{ block('dk_contact_card') }}
+                        {% endfor %}
+                    </div>
                 </div>
-            </section>
+            {% else %}
+                {% set heading_id = 'dk-team-' ~ element_id ~ '-' ~ (section.id ?: 'none') %}
+                <section class="dk-team__department{{ section.id ? '' : ' dk-team__department--none' }}" data-dk-team-group data-dk-department="{{ section.id }}"{% if section.title %} aria-labelledby="{{ heading_id }}"{% endif %}>
+                    {% if section.title %}
+                        <{{ department_heading }} id="{{ heading_id }}" class="dk-team__title">{{ section.title }}</{{ department_heading }}>
+                    {% endif %}
+
+                    {% if section.description %}
+                        <div class="dk-team__description">{{ section.description|insert_tag|raw }}</div>
+                    {% endif %}
+
+                    <div class="dk-contact-cards">
+                        {% for card in section.cards %}
+                            {{ block('dk_contact_card') }}
+                        {% endfor %}
+                    </div>
+                </section>
+            {% endif %}
         {% endfor %}
     </div>
 
@@ -83,27 +97,31 @@
                         const nameInput = form.querySelector('[data-dk-filter-name]');
                         const departmentSelect = form.querySelector('[data-dk-filter-department]');
                         const status = form.querySelector('[data-dk-filter-status]');
-                        const sections = Array.from(root.querySelectorAll('[data-dk-department]'));
+                        const groups = Array.from(root.querySelectorAll('[data-dk-team-group]'));
 
                         const apply = () => {
                             const terms = normalize(nameInput?.value).split(/\s+/).filter(Boolean);
                             const department = departmentSelect?.value || '';
                             let count = 0;
 
-                            sections.forEach((section) => {
+                            groups.forEach((group) => {
+                                // Abteilungsblock: ganze Gruppe passt oder nicht.
+                                // Ohne Abteilung (flache Liste, „ohne Abteilung“): Abteilungen der Person.
+                                const groupDepartment = group.dataset.dkDepartment || '';
                                 let visible = 0;
 
-                                if (!department || section.dataset.dkDepartment === department) {
-                                    section.querySelectorAll('.dk-contact-card').forEach((card) => {
-                                        const text = normalize(card.dataset.dkSearch);
-                                        const show = terms.every((term) => text.includes(term));
+                                group.querySelectorAll('.dk-contact-card').forEach((card) => {
+                                    const departments = (card.dataset.dkDepartments || '').split(' ').filter(Boolean);
+                                    const matchesDepartment = !department
+                                        || (groupDepartment ? groupDepartment === department : departments.includes(department));
+                                    const text = normalize(card.dataset.dkSearch);
+                                    const show = matchesDepartment && terms.every((term) => text.includes(term));
 
-                                        toggle(card, show);
-                                        visible += show ? 1 : 0;
-                                    });
-                                }
+                                    toggle(card, show);
+                                    visible += show ? 1 : 0;
+                                });
 
-                                toggle(section, visible > 0);
+                                toggle(group, visible > 0);
                                 count += visible;
                             });
 

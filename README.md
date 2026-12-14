@@ -89,9 +89,14 @@ Die Mail enthält zusätzlich die Zeile **„Absender: Vorname Nachname &lt;E-Ma
 |---|---|
 | Im Frontend als Kontakt anzeigen | Freigabe. Ohne Haken erscheint das Mitglied in keinem Inhaltselement. |
 | Position | Z. B. „Geschäftsführer“ |
+| Kontakt-E-Mail | Optional. Wird statt der Mitglieds-E-Mail auf der Karte und als Formular-Empfänger verwendet. Darf bei mehreren Mitgliedern gleich sein (z. B. `vertrieb@…`). |
 | Bild | Porträtfoto |
 
-E-Mail, Telefon und Mobil kommen aus den normalen Mitgliederfeldern.
+Telefon und Mobil kommen aus den normalen Mitgliederfeldern, die E-Mail aus *Kontakt-E-Mail* oder sonst aus der Mitglieds-E-Mail.
+
+**Mitglieder ohne E-Mail-Adresse:** Im Backend ist die E-Mail-Adresse nur noch Pflicht, wenn das Mitglied sich anmelden darf („Login erlauben“). Personen ohne Login, z. B. reine Team-Einträge, können ohne Adresse gespeichert werden. Adressen zum Einloggen bleiben eindeutig. Registrierung und „Persönliche Daten“ im Frontend sind davon nicht betroffen.
+
+**Austritt:** Mitglied deaktivieren oder löschen, oder mit „Deaktivieren am“ planen. Karte und Formular-Empfänger fallen dann automatisch weg.
 
 **Inhaltselement „Kontaktkarten“** (Kategorie *Include-Elemente*): Mitglieder auswählen und per Ziehen sortieren.
 
@@ -108,7 +113,7 @@ Bei beiden Elementen legst du unter **Sichtbare Angaben** fest, was auf der Kart
 - `component/_dk_contact_card.html.twig` (die Karte selbst)
 - `content_element/dk_team.html.twig` (Team-Seite mit Filter)
 
-CSS-Klassen: `.dk-team`, `__filter`, `__filter-field`, `__status`, `__department`, `__title`, `__description`, `.dk-contact-cards`, `.dk-contact-card`, `.dk-contact-card--head` (Leitung), `__image`, `__body`, `__name`, `__position`, `__contact`, `__item--email|phone|mobile`. Die Erweiterung bringt bewusst kein CSS mit.
+CSS-Klassen: `.dk-team`, `__filter`, `__filter-field`, `__status`, `__department`, `__department--none`, `__all`, `__title`, `__description`, `.dk-contact-cards`, `.dk-contact-card`, `.dk-contact-card--head` (Leitung), `__image`, `__body`, `__name`, `__position`, `__contact`, `__item--email|phone|mobile`. Die Erweiterung bringt bewusst kein CSS mit.
 
 ### 6. Team-Seite mit Filter (Inhaltselement „Team“)
 
@@ -135,7 +140,9 @@ Kurzbeschreibung …
 |---|---|
 | Abteilungen | Auswählen und sortieren. Ohne Auswahl alle veröffentlichten, alphabetisch. |
 | Personen | Leitung und Mitglieder / nur Leitung / nur Mitglieder. Die Leitung steht immer zuerst. |
-| Überschrift der Abteilungen | h2 bis h5. Die Namen auf den Karten stehen eine Ebene darunter. |
+| Überschrift der Abteilungen | HTML-Tag h2 bis h5. Die Namen auf den Karten stehen eine Ebene darunter. |
+| Ohne Abteilungsüberschriften ausgeben | Alle Karten hintereinander, ohne Überschriften und Beschreibungen. Jede Person erscheint nur einmal. Die Namen bekommen dann die gewählte Überschriften-Ebene. |
+| Personen ohne Abteilung ausgeben | Freigegebene Personen ohne veröffentlichte Abteilung erscheinen als eigener Block am Ende, mit einstellbarer Überschrift (Standard „Weitere Ansprechpartner“). |
 | Filterleiste | Namenssuche und/oder Abteilungsauswahl. Ohne Auswahl gibt es keinen Filter. |
 | Sichtbare Angaben, Bildgröße | wie bei den Kontaktkarten |
 
@@ -143,7 +150,7 @@ Abteilungen ohne freigegebene Personen werden nicht ausgegeben.
 
 **So filtert es:**
 - **Namenssuche** durchsucht Name und, falls angezeigt, Position. Groß-/Kleinschreibung und Umlaute spielen keine Rolle („muller“ findet „Müller“). Mehrere Wörter müssen alle vorkommen.
-- **Abteilungsauswahl** zeigt nur die gewählte Abteilung. Sie erscheint nur, wenn es mehr als eine Abteilung gibt.
+- **Abteilungsauswahl** zeigt nur die gewählte Abteilung. Ohne Abteilungsüberschriften filtert sie über die Abteilungen der einzelnen Personen. Sie erscheint nur, wenn es mehr als eine Abteilung gibt.
 - Abteilungen ohne Treffer werden samt Überschrift und Beschreibung ausgeblendet. Ein Statustext („3 Kontakte gefunden“) wird für Screenreader angesagt.
 - Der Filter wirkt nur innerhalb des Elements, arbeitet im Browser und lädt keine Daten nach. Ohne JavaScript bleibt alles sichtbar.
 

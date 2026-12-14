@@ -44,6 +44,16 @@ $GLOBALS['TL_DCA']['tl_member']['fields']['dk_position'] = [
     'sql' => ['type' => 'string', 'length' => 255, 'default' => ''],
 ];
 
+// Kontakt-E-Mail für Karte und Formular-Empfänger. Optional, darf bei mehreren
+// Mitgliedern gleich sein (z. B. vertrieb@…). Leer = Mitglieds-E-Mail.
+$GLOBALS['TL_DCA']['tl_member']['fields']['dk_email'] = [
+    'exclude' => true,
+    'search' => true,
+    'inputType' => 'text',
+    'eval' => ['rgxp' => 'email', 'maxlength' => 255, 'decodeEntities' => true, 'tl_class' => 'w50'],
+    'sql' => ['type' => 'string', 'length' => 255, 'default' => ''],
+];
+
 $GLOBALS['TL_DCA']['tl_member']['fields']['dk_image'] = [
     'exclude' => true,
     'inputType' => 'fileTree',
@@ -53,6 +63,6 @@ $GLOBALS['TL_DCA']['tl_member']['fields']['dk_image'] = [
 
 PaletteManipulator::create()
     ->addLegend('dk_contact_legend', 'departments_legend', PaletteManipulator::POSITION_AFTER)
-    ->addField(['dk_public', 'dk_position', 'dk_image'], 'dk_contact_legend', PaletteManipulator::POSITION_APPEND)
+    ->addField(['dk_public', 'dk_position', 'dk_email', 'dk_image'], 'dk_contact_legend', PaletteManipulator::POSITION_APPEND)
     ->applyToPalette('default', 'tl_member')
 ;
