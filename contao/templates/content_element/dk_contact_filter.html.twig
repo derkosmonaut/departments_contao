@@ -1,0 +1,134 @@
+{% extends "@Contao/content_element/_base.html.twig" %}
+
+{#
+    Kontakt-Filter (departments_contao)
+
+    Filtert alle .dk-contact-card auf der Seite nach Name/Position und Abteilung.
+    Listen ohne Treffer werden samt Container ausgeblendet (Selektor aus dem
+    Inhaltselement, z. B. ".mod_article"; ohne Treffer: das Inhaltselement selbst).
+#}
+
+{% block content %}
+    <form class="dk-contact-filter" role="search" action="#" novalidate
+          data-dk-contact-filter
+          data-dk-container="{{ container }}"
+          data-dk-text-count="{{ 'MSC.dk_filter_count'|trans({}, 'contao_default') }}"
+          data-dk-text-none="{{ 'MSC.dk_filter_none'|trans({}, 'contao_default') }}">
+
+        {% if 'name' in fields %}
+            <div class="dk-contact-filter__field dk-contact-filter__field--name">
+                <label for="dk-filter-name-{{ element_id }}">{{ 'MSC.dk_filter_name'|trans({}, 'contao_default') }}</label>
+                <input type="search" id="dk-filter-name-{{ element_id }}" name="name" autocomplete="off" data-dk-filter-name>
+            </div>
+        {% endif %}
+
+        {% if 'department' in fields and departments %}
+            <div class="dk-contact-filter__field dk-contact-filter__field--department">
+                <label for="dk-filter-department-{{ element_id }}">{{ 'MSC.dk_filter_department'|trans({}, 'contao_default') }}</label>
+                <select id="dk-filter-department-{{ element_id }}" name="department" data-dk-filter-department>
+                    <option value="">{{ 'MSC.dk_filter_all'|trans({}, 'contao_default') }}</option>
+                    {% for department in departments %}
+                        <option value="{{ department.id }}">{{ department.title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        {% endif %}
+
+        <p class="dk-contact-filter__status" role="status" aria-live="polite" data-dk-filter-status></p>
+    </form>
+
+    {% add "dk_contact_filter_script" to body %}
+        <script{{ attrs().setIfExists('nonce', csp_nonce('script-src')) }}>
+            (() => {
+                const normalize = (value) => (value || '')
+                    .toLowerCase()
+                    .normalize('NFD')
+                    .replace(/[̀-ͯ]/g, '')
+                    .trim();
+
+                // hidden-Attribut + Inline-Style, damit Theme-CSS (display: grid/flex) nicht dagegen arbeitet
+                const toggle = (el, visible) => {
+                    el.hidden = !visible;
+                    el.style.display = visible ? '' : 'none';
+                };
+
+                const init = (form) => {
+                    const nameInput = form.querySelector('[data-dk-filter-name]');
+                    const departmentSelect = form.querySelector('[data-dk-filter-department]');
+                    const status = form.querySelector('[data-dk-filter-status]');
+                    const selector = form.dataset.dkContainer;
+                    const lists = Array.from(document.querySelectorAll('.dk-contact-cards'));
+
+                    const containerOf = (list) => {
+                        let container = null;
+
+                        try {
+                            container = selector ? list.closest(selector) : null;
+                        } catch (e) {
+                            container = null; // ungültiger Selektor
+                        }
+
+                        return container || list.parentElement;
+                    };
+
+                    const apply = () => {
+                        const terms = normalize(nameInput?.value).split(/\s+/).filter(Boolean);
+                        const department = departmentSelect?.value || '';
+                        const active = terms.length > 0 || '' !== department;
+                        const visibleByContainer = new Map();
+                        let count = 0;
+
+                        lists.forEach((list) => {
+                            const listDepartment = list.dataset.dkDepartment || '';
+                            let visible = 0;
+
+                            list.querySelectorAll('.dk-contact-card').forEach((card) => {
+                                const text = normalize(card.dataset.dkSearch);
+                                const departments = (card.dataset.dkDepartments || '').split(' ');
+                                const matchesDepartment = !department
+                                    || (listDepartment ? listDepartment === department : departments.includes(department));
+                                const show = matchesDepartment && terms.every((term) => text.includes(term));
+
+                                toggle(card, show);
+                                visible += show ? 1 : 0;
+                            });
+
+                            count += visible;
+
+                            const container = containerOf(list);
+                            visibleByContainer.set(container, (visibleByContainer.get(container) || 0) + visible);
+                        });
+
+                        visibleByContainer.forEach((visible, container) => {
+                            if (!container.contains(form)) {
+                                toggle(container, visible > 0);
+                            }
+                        });
+
+                        if (status) {
+                            status.textContent = !active
+                                ? ''
+                                : (count ? form.dataset.dkTextCount.replace('%d', count) : form.dataset.dkTextNone);
+                        }
+                    };
+
+                    nameInput?.addEventListener('input', apply);
+                    departmentSelect?.addEventListener('change', apply);
+                    form.addEventListener('submit', (event) => {
+                        event.preventDefault();
+                        apply();
+                    });
+                };
+
+                const run = () => document
+                    .querySelectorAll('[data-dk-contact-filter]:not([data-dk-ready])')
+                    .forEach((form) => {
+                        form.dataset.dkReady = '';
+                        init(form);
+                    });
+
+                'loading' === document.readyState ? document.addEventListener('DOMContentLoaded', run) : run();
+            })();
+        </script>
+    {% endadd %}
+{% endblock %}

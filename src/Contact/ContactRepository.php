@@ -14,7 +14,7 @@ use Doctrine\DBAL\ParameterType;
  *
  * Es werden nur freigegebene (dk_public) und aktive Mitglieder geliefert.
  *
- * @phpstan-type ContactRow array{id: int, firstname: string, lastname: string, email: string, phone: string, mobile: string, dk_position: string, dk_image: string|null, isHead: bool}
+ * @phpstan-type ContactRow array{id: int, firstname: string, lastname: string, email: string, phone: string, mobile: string, dk_position: string, dk_image: string|null, isHead: bool, departments: list<int>}
  */
 final class ContactRepository
 {
@@ -44,7 +44,7 @@ final class ContactRepository
         $time = (string) time();
 
         $rows = $this->db->fetchAllAssociative(
-            "SELECT id, firstname, lastname, email, phone, mobile, dk_position, dk_image
+            "SELECT id, firstname, lastname, email, phone, mobile, dk_position, dk_image, member_departments
                FROM tl_member
               WHERE id IN (?)
                 AND dk_public = 1
@@ -56,9 +56,21 @@ final class ContactRepository
         );
 
         $byId = [];
+        $published = $this->getPublishedDepartmentHeads();
 
         foreach ($rows as $row) {
             $id = (int) $row['id'];
+
+            // Abteilungen des Mitglieds: zugeordnete + geleitete (nur veröffentlichte)
+            $assigned = array_map('intval', StringUtil::deserialize($row['member_departments'], true));
+            $departments = [];
+
+            foreach ($published as $departmentId => $heads) {
+                if (\in_array($departmentId, $assigned, true) || \in_array($id, $heads, true)) {
+                    $departments[] = $departmentId;
+                }
+            }
+
             $byId[$id] = [
                 'id' => $id,
                 'firstname' => (string) $row['firstname'],
@@ -69,6 +81,7 @@ final class ContactRepository
                 'dk_position' => (string) $row['dk_position'],
                 'dk_image' => $row['dk_image'] ?: null,
                 'isHead' => \in_array($id, $headIds, true),
+                'departments' => $departments,
             ];
         }
 
@@ -78,6 +91,20 @@ final class ContactRepository
             if (isset($byId[$id])) {
                 $result[] = $byId[$id];
             }
+        }
+
+        return $result;
+    }
+
+    /**
+     * @return array<int, list<int>> Abteilungs-ID => Leitungs-IDs
+     */
+    private function getPublishedDepartmentHeads(): array
+    {
+        $result = [];
+
+        foreach ($this->db->fetchAllAssociative('SELECT id, heads FROM tl_member_department WHERE published = 1') as $row) {
+            $result[(int) $row['id']] = array_values(array_map('intval', StringUtil::deserialize($row['heads'], true)));
         }
 
         return $result;

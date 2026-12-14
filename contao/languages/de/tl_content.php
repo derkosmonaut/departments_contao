@@ -20,3 +20,11 @@ $GLOBALS['TL_LANG']['tl_content']['dk_show_options'] = [
     'mobile' => 'Mobil',
 ];
 $GLOBALS['TL_LANG']['tl_content']['dk_notPublic'] = 'nicht freigegeben';
+
+$GLOBALS['TL_LANG']['tl_content']['dk_filter_legend'] = 'Filter';
+$GLOBALS['TL_LANG']['tl_content']['dk_filter_fields'] = ['Filterfelder', 'Welche Filter sollen angezeigt werden?'];
+$GLOBALS['TL_LANG']['tl_content']['dk_filter_fields_options'] = [
+    'name' => 'Namenssuche',
+    'department' => 'Abteilungsauswahl',
+];
+$GLOBALS['TL_LANG']['tl_content']['dk_filter_container'] = ['Container ausblenden', 'CSS-Selektor des Bereichs, der ohne Treffer mit ausgeblendet wird, z. B. „.mod_article“ für den ganzen Artikel mit Überschrift und Text. Leer lassen, um nur das Inhaltselement auszublenden.'];

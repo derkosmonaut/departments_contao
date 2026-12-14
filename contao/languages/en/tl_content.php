@@ -20,3 +20,11 @@ $GLOBALS['TL_LANG']['tl_content']['dk_show_options'] = [
     'mobile' => 'Mobile',
 ];
 $GLOBALS['TL_LANG']['tl_content']['dk_notPublic'] = 'not approved';
+
+$GLOBALS['TL_LANG']['tl_content']['dk_filter_legend'] = 'Filter';
+$GLOBALS['TL_LANG']['tl_content']['dk_filter_fields'] = ['Filter fields', 'Which filters should be shown?'];
+$GLOBALS['TL_LANG']['tl_content']['dk_filter_fields_options'] = [
+    'name' => 'Name search',
+    'department' => 'Department select',
+];
+$GLOBALS['TL_LANG']['tl_content']['dk_filter_container'] = ['Hide container', 'CSS selector of the area that is hidden as well when there are no matches, e.g. ".mod_article" for the whole article with headline and text. Leave empty to hide only the content element.'];

@@ -24,4 +24,9 @@ class DepartmentContactsController extends AbstractContactCardsController
             (string) ($model->dk_scope ?: ContactRepository::SCOPE_ALL),
         );
     }
+
+    protected function getTemplateVars(ContentModel $model): array
+    {
+        return ['department_id' => (int) $model->dk_department];
+    }
 }

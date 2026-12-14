@@ -7,6 +7,7 @@ Abteilungen für Mitglieder – mit Abteilungsleitung und optionaler allgemeiner
 - Mitglieder können **mehreren Abteilungen** angehören. Die Leitung gehört automatisch dazu.
 - Neues Formularfeld **„Abteilung“** mit zwei Modi
 - Inhaltselemente **„Kontaktkarten“** und **„Abteilung (Kontakte)“** mit Bild, Position und geschützten Kontaktdaten
+- Inhaltselement **„Kontakt-Filter“** mit Namenssuche und Abteilungsauswahl für Team-Seiten
 - Im Formular gelangen E-Mail-Adressen **nie** ins Frontend (kein HTML, kein data-Attribut, kein AJAX). In den Kontaktkarten stehen sie nur verschleiert im HTML.
 
 Voraussetzung: Contao 5.7 LTS, PHP 8.3 – 8.5, Doctrine DBAL 3 oder 4
@@ -105,8 +106,41 @@ Bei beiden Elementen legst du unter **Sichtbare Angaben** fest, was auf der Kart
 - `content_element/dk_contact_cards.html.twig`
 - `content_element/dk_department_contacts.html.twig`
 - `component/_dk_contact_card.html.twig` (die Karte selbst)
+- `content_element/dk_contact_filter.html.twig` (Filterleiste)
 
-CSS-Klassen: `.dk-contact-cards`, `.dk-contact-card`, `.dk-contact-card--head` (Leitung), `__image`, `__body`, `__name`, `__position`, `__contact`, `__item--email|phone|mobile`. Die Erweiterung bringt bewusst kein CSS mit.
+CSS-Klassen: `.dk-contact-filter`, `__field`, `__status`, `.dk-contact-cards`, `.dk-contact-card`, `.dk-contact-card--head` (Leitung), `__image`, `__body`, `__name`, `__position`, `__contact`, `__item--email|phone|mobile`. Die Erweiterung bringt bewusst kein CSS mit.
+
+### 6. Team-Seite mit Filter
+
+Empfohlener Aufbau:
+
+```
+Artikel „Filter“
+  └ Kontakt-Filter
+Artikel „Geschäftsführung“
+  ├ Überschrift + Text
+  └ Abteilung (Kontakte) → Geschäftsführung
+Artikel „Vertrieb“
+  ├ Überschrift + Text
+  └ Abteilung (Kontakte) → Vertrieb
+…
+```
+
+**Inhaltselement „Kontakt-Filter“** (Kategorie *Include-Elemente*):
+
+| Einstellung | Bedeutung |
+|---|---|
+| Filterfelder | Namenssuche und/oder Abteilungsauswahl |
+| Container ausblenden | CSS-Selektor des Bereichs, der ohne Treffer mit verschwindet. Standard `.mod_article`, also der ganze Artikel mit Überschrift und Text. Leer lassen, um nur das Inhaltselement auszublenden. |
+
+So filtert es:
+- **Namenssuche** durchsucht Name und, falls angezeigt, Position. Groß-/Kleinschreibung und Umlaute spielen keine Rolle („muller“ findet „Müller“). Mehrere Wörter müssen alle vorkommen.
+- **Abteilungsauswahl** zeigt beim Element „Abteilung (Kontakte)“ nur die gewählte Abteilung. Beim Element „Kontaktkarten“ zählen die Abteilungen der jeweiligen Person.
+- Abteilungsblöcke ohne Treffer werden ausgeblendet. Ein Statustext („3 Kontakte gefunden“) wird für Screenreader angesagt.
+
+Der Filter arbeitet nur im Browser und lädt keine weiteren Daten. Ohne JavaScript bleiben einfach alle Karten sichtbar.
+
+Für eigene Templates stehen an der Liste `data-dk-department="ID"` (nur „Abteilung (Kontakte)“) und an jeder Karte `data-dk-search` sowie `data-dk-departments="1 2"` zur Verfügung.
 
 ## Sicherheit
 

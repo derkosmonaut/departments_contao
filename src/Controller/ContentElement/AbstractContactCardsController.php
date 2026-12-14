@@ -54,7 +54,21 @@ abstract class AbstractContactCardsController extends AbstractContentElementCont
         $template->set('cards', $cards);
         $template->set('show', array_values($show));
 
+        foreach ($this->getTemplateVars($model) as $key => $value) {
+            $template->set($key, $value);
+        }
+
         return $template->getResponse();
+    }
+
+    /**
+     * Zusätzliche Template-Variablen der einzelnen Elemente.
+     *
+     * @return array<string, mixed>
+     */
+    protected function getTemplateVars(ContentModel $model): array
+    {
+        return [];
     }
 
     /**
@@ -82,11 +96,16 @@ abstract class AbstractContactCardsController extends AbstractContentElementCont
             ? $this->obfuscator->encode($row[$key])
             : null;
 
+        $position = \in_array('position', $show, true) ? $row['dk_position'] : '';
+
         return [
             'id' => $row['id'],
             'name' => $name,
+            // Für den Kontakt-Filter: Suchtext (nur sichtbare Angaben) und Abteilungen
+            'search' => trim($name.' '.$position),
+            'departments' => $row['departments'],
             'isHead' => $row['isHead'],
-            'position' => \in_array('position', $show, true) ? $row['dk_position'] : '',
+            'position' => $position,
             'figure' => $figure,
             'email' => $contact('email'),
             'phone' => $contact('phone'),

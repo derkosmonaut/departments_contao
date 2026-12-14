@@ -16,3 +16,11 @@ $GLOBALS['TL_LANG']['MSC']['dk_contact_email'] = 'E-Mail';
 $GLOBALS['TL_LANG']['MSC']['dk_contact_phone'] = 'Telefon';
 $GLOBALS['TL_LANG']['MSC']['dk_contact_mobile'] = 'Mobil';
 $GLOBALS['TL_LANG']['MSC']['dk_contact_noscript'] = 'Wird mit aktiviertem JavaScript angezeigt';
+
+$GLOBALS['TL_LANG']['CTE']['dk_contact_filter'] = ['Kontakt-Filter', 'Namenssuche und Abteilungsauswahl für die Kontaktkarten auf der Seite.'];
+
+$GLOBALS['TL_LANG']['MSC']['dk_filter_name'] = 'Name suchen';
+$GLOBALS['TL_LANG']['MSC']['dk_filter_department'] = 'Abteilung';
+$GLOBALS['TL_LANG']['MSC']['dk_filter_all'] = 'Alle Abteilungen';
+$GLOBALS['TL_LANG']['MSC']['dk_filter_count'] = '%d Kontakte gefunden';
+$GLOBALS['TL_LANG']['MSC']['dk_filter_none'] = 'Keine Kontakte gefunden';

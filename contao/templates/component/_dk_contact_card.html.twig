@@ -13,7 +13,7 @@
 #}
 
 {% block dk_contact_card %}
-    <article class="dk-contact-card{{ card.isHead ? ' dk-contact-card--head' }}">
+    <article class="dk-contact-card{{ card.isHead ? ' dk-contact-card--head' }}" data-dk-search="{{ card.search }}" data-dk-departments="{{ card.departments|join(' ') }}">
         {% if card.figure %}
             <div class="dk-contact-card__image">
                 {% with {figure: card.figure} %}{{ block('figure_component') }}{% endwith %}

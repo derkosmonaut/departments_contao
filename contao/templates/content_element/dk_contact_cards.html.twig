@@ -3,7 +3,7 @@
 {% use "@Contao/component/_dk_contact_card.html.twig" %}
 
 {% block content %}
-    <div class="dk-contact-cards">
+    <div class="dk-contact-cards"{% if department_id is defined %} data-dk-department="{{ department_id }}"{% endif %}>
         {% for card in cards %}
             {{ block('dk_contact_card') }}
         {% endfor %}
