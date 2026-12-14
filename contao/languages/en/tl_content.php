@@ -21,10 +21,12 @@ $GLOBALS['TL_LANG']['tl_content']['dk_show_options'] = [
 ];
 $GLOBALS['TL_LANG']['tl_content']['dk_notPublic'] = 'not approved';
 
+$GLOBALS['TL_LANG']['tl_content']['dk_team_legend'] = 'Team';
+$GLOBALS['TL_LANG']['tl_content']['dk_departments'] = ['Departments', 'Select and drag to sort. Without a selection all published departments are shown alphabetically. Departments without approved people are skipped.'];
+$GLOBALS['TL_LANG']['tl_content']['dk_heading'] = ['Department headline', 'Names on the cards use the next lower level.'];
 $GLOBALS['TL_LANG']['tl_content']['dk_filter_legend'] = 'Filter';
-$GLOBALS['TL_LANG']['tl_content']['dk_filter_fields'] = ['Filter fields', 'Which filters should be shown?'];
+$GLOBALS['TL_LANG']['tl_content']['dk_filter_fields'] = ['Filter bar', 'Which filters should appear above the departments? Without a selection there is no filter bar.'];
 $GLOBALS['TL_LANG']['tl_content']['dk_filter_fields_options'] = [
     'name' => 'Name search',
     'department' => 'Department select',
 ];
-$GLOBALS['TL_LANG']['tl_content']['dk_filter_container'] = ['Hide container', 'CSS selector of the area that is hidden as well when there are no matches, e.g. ".mod_article" for the whole article with headline and text. Leave empty to hide only the content element.'];

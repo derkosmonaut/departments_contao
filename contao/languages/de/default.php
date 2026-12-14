@@ -17,7 +17,7 @@ $GLOBALS['TL_LANG']['MSC']['dk_contact_phone'] = 'Telefon';
 $GLOBALS['TL_LANG']['MSC']['dk_contact_mobile'] = 'Mobil';
 $GLOBALS['TL_LANG']['MSC']['dk_contact_noscript'] = 'Wird mit aktiviertem JavaScript angezeigt';
 
-$GLOBALS['TL_LANG']['CTE']['dk_contact_filter'] = ['Kontakt-Filter', 'Namenssuche und Abteilungsauswahl für die Kontaktkarten auf der Seite.'];
+$GLOBALS['TL_LANG']['CTE']['dk_team'] = ['Team', 'Team-Seite in einem Element: Filter, darunter pro Abteilung Überschrift, Kurzbeschreibung und Kontaktkarten.'];
 
 $GLOBALS['TL_LANG']['MSC']['dk_filter_name'] = 'Name suchen';
 $GLOBALS['TL_LANG']['MSC']['dk_filter_department'] = 'Abteilung';

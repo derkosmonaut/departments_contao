@@ -32,7 +32,7 @@ $GLOBALS['TL_DCA']['tl_member_department'] = [
     ],
 
     'palettes' => [
-        'default' => '{title_legend},title;{recipient_legend},heads,email;{publish_legend},published,public',
+        'default' => '{title_legend},title,description;{recipient_legend},heads,email;{publish_legend},published,public',
     ],
 
     'fields' => [
@@ -48,6 +48,15 @@ $GLOBALS['TL_DCA']['tl_member_department'] = [
             'inputType' => 'text',
             'eval' => ['mandatory' => true, 'maxlength' => 255, 'tl_class' => 'w50'],
             'sql' => ['type' => 'string', 'length' => 255, 'default' => ''],
+        ],
+        // Kurzbeschreibung für das Inhaltselement „Team“
+        'description' => [
+            'exclude' => true,
+            'search' => true,
+            'inputType' => 'textarea',
+            'eval' => ['rte' => 'tinyMCE', 'helpwizard' => true, 'tl_class' => 'clr'],
+            'explanation' => 'insertTags',
+            'sql' => ['type' => 'text', 'notnull' => false],
         ],
         // Leitung: ein oder mehrere Mitglieder (Optionen per Callback)
         'heads' => [

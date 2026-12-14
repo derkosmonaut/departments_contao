@@ -12,3 +12,4 @@ $GLOBALS['TL_LANG']['tl_member_department']['public'] = ['Im öffentlichen Formu
 $GLOBALS['TL_LANG']['tl_member_department']['disabledMember'] = 'deaktiviert';
 
 $GLOBALS['TL_LANG']['tl_member_department']['new'] = ['Neue Abteilung', 'Eine neue Abteilung anlegen'];
+$GLOBALS['TL_LANG']['tl_member_department']['description'] = ['Kurzbeschreibung', 'Wird im Inhaltselement „Team“ unter der Abteilungsüberschrift angezeigt.'];
